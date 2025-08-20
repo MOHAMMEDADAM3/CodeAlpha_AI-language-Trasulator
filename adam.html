@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Language Translation Tool</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f4;
+            padding: 20px;
+            text-align: center;
+        }
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 4px 10px rgba(0,0,0,0.1);
+        }
+        textarea, select, button {
+            width: 100%;
+            margin-top: 10px;
+            padding: 10px;
+            font-size: 16px;
+        }
+        #translatedText {
+            background: #e9f7ef;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            min-height: 40px;
+        }
+        .btn-group {
+            display: flex;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>🌍 Language Translation Tool</h2>
+    <textarea id="inputText" rows="4" placeholder="Enter text to translate..."></textarea>
+
+    <label>From:</label>
+    <select id="sourceLang">
+        <option value="en">English</option>
+        <option value="hi">Hindi</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+    </select>
+
+    <label>To:</label>
+    <select id="targetLang">
+        <option value="hi">Hindi</option>
+        <option value="en">English</option>
+        <option value="es">Spanish</option>
+        <option value="fr">French</option>
+    </select>
+
+    <button onclick="translateText()">Translate</button>
+
+    <div id="translatedText"></div>
+
+    <div class="btn-group">
+        <button onclick="copyText()">📋 Copy</button>
+        <button onclick="speakText()">🔊 Speak</button>
+    </div>
+</div>
+
+<script>
+async function translateText() {
+    const text = document.getElementById("inputText").value.trim();
+    const sourceLang = document.getElementById("sourceLang").value;
+    const targetLang = document.getElementById("targetLang").value;
+
+    if (!text) {
+        alert("Please enter text to translate.");
+        return;
+    }
+
+    document.getElementById("translatedText").innerText = "Translating...";
+
+    try {
+        // Free translation API (MyMemory)
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${sourceLang}|${targetLang}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.responseData.translatedText) {
+            document.getElementById("translatedText").innerText = data.responseData.translatedText;
+        } else {
+            document.getElementById("translatedText").innerText = "";
+        }
+    } catch (error) {
+        console.error("Translation error:", error);
+        // Keep previous translation or blank without showing error
+    }
+}
+
+function copyText() {
+    const text = document.getElementById("translatedText").innerText;
+    if (text.trim()) {
+        navigator.clipboard.writeText(text).then(() => alert("Text copied!"));
+    }
+}
+
+function speakText() {
+    const text = document.getElementById("translatedText").innerText;
+    if (text.trim()) {
+        const speech = new SpeechSynthesisUtterance(text);
+        speech.lang = document.getElementById("targetLang").value;
+        speechSynthesis.speak(speech);
+    }
+}
+</script>
+
+</body>
+</html>
